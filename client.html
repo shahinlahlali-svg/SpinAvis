@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SpinAvis</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;900&family=Playfair+Display:wght@700;900&display=swap');
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#08080f;color:#f5f0e8;min-height:100vh;}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:14px;font-size:15px;font-weight:700;border:none;cursor:pointer;transition:opacity .2s,transform .15s;width:100%;}
+  .btn:active{transform:scale(.97);}
+  .btn-primary{color:#000;}
+  .btn-ghost{background:rgba(255,255,255,0.07);color:#f5f0e8;border:1px solid rgba(255,255,255,0.12);}
+  .btn-ghost:hover{background:rgba(255,255,255,0.12);}
+  .card{background:#13131c;border:1px solid rgba(255,255,255,0.08);border-radius:16px;padding:18px;}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:1px;}
+  .social-link{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.08);color:#f5f0e8;text-decoration:none;font-size:13px;font-weight:600;transition:background .2s;}
+  .social-link:hover{background:rgba(255,255,255,0.1);}
+  .prize-pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;}
+  .spinner{width:36px;height:36px;border:3px solid rgba(255,255,255,0.1);border-top-color:#d4a017;border-radius:50%;animation:spin .7s linear infinite;margin:40px auto;}
+  @keyframes spin{to{transform:rotate(360deg);}}
+  #not-found{display:none;text-align:center;padding:60px 24px;}
+</style>
+</head>
+<body>
+
+<div id="loading" style="display:flex;align-items:center;justify-content:center;min-height:100vh;">
+  <div class="spinner"></div>
+</div>
+
+<div id="not-found">
+  <div style="font-size:48px;margin-bottom:16px;">🔍</div>
+  <h2 style="font-size:20px;font-weight:900;margin-bottom:8px;">Page introuvable</h2>
+  <p style="color:#8a8a9a;font-size:14px;">Ce lien est invalide ou a expire.</p>
+</div>
+
+<div id="app" style="display:none;max-width:480px;margin:0 auto;">
+
+  <!-- PAGE: ACCUEIL -->
+  <div id="page-home">
+    <!-- Header -->
+    <div id="home-header" style="position:relative;overflow:hidden;">
+      <div id="header-bg" style="position:absolute;inset:0;z-index:0;"></div>
+      <div style="position:relative;z-index:1;padding:28px 24px 24px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+          <div id="logo-wrap"></div>
+          <div style="text-align:right;">
+            <div id="header-stars" style="font-size:18px;letter-spacing:2px;"></div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.6);margin-top:2px;">Avis clients</div>
+          </div>
+        </div>
+        <h1 id="biz-name" style="font-family:'Playfair Display',serif;font-size:28px;font-weight:900;line-height:1.2;margin-bottom:6px;"></h1>
+        <p id="biz-slogan" style="font-size:14px;opacity:.8;"></p>
+      </div>
+    </div>
+
+    <div style="padding:20px 20px 32px;display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Promo -->
+      <div id="promo-box" style="display:none;" class="card">
+        <p id="promo-text" style="font-size:14px;line-height:1.6;"></p>
+      </div>
+
+      <!-- CTA principal -->
+      <div class="card" style="text-align:center;padding:28px 20px;">
+        <div style="font-size:40px;margin-bottom:12px;">🎰</div>
+        <h2 style="font-family:'Playfair Display',serif;font-size:22px;font-weight:900;margin-bottom:8px;">Tentez votre chance !</h2>
+        <p style="font-size:13px;color:#8a8a9a;margin-bottom:20px;line-height:1.5;">Laissez nous un avis Google et gagnez un cadeau en tournant la roulette !</p>
+        <div id="prizes-preview" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px;"></div>
+        <button class="btn btn-primary" id="btn-review" onclick="goReview()">
+          ⭐ Laisser un avis Google
+        </button>
+        <p style="font-size:11px;color:#8a8a9a;margin-top:10px;">Apres votre avis, revenez pour tourner la roulette !</p>
+      </div>
+
+      <!-- Liens sociaux -->
+      <div id="social-section" style="display:none;display:flex;flex-direction:column;gap:8px;"></div>
+
+      <!-- Footer -->
+      <div style="text-align:center;padding-top:8px;">
+        <a href="index.html" style="font-size:11px;color:#8a8a9a;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">
+          <span style="width:18px;height:18px;background:#d4a017;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;color:#000;">S</span>
+          Propulse par SpinAvis
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE: SPIN -->
+  <div id="page-spin" style="display:none;">
+    <div style="border-bottom:1px solid rgba(255,255,255,0.08);background:#0a0a14;padding:0 20px;height:52px;display:flex;align-items:center;gap:12px;">
+      <button onclick="showPageHome()" style="background:rgba(255,255,255,0.07);border:none;color:#f5f0e8;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;">←</button>
+      <span id="spin-biz-name" style="font-weight:700;font-size:14px;"></span>
+    </div>
+
+    <div id="already-played" style="display:none;padding:40px 24px;text-align:center;">
+      <div style="font-size:56px;margin-bottom:16px;">⏰</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:26px;font-weight:900;margin-bottom:10px;">Deja joue aujourd'hui !</h2>
+      <p style="color:#8a8a9a;font-size:14px;margin-bottom:24px;line-height:1.6;">Vous avez deja tourne la roulette aujourd'hui. Revenez demain !</p>
+      <div id="played-prize" style="display:none;" class="card" style="margin-bottom:20px;"></div>
+      <button class="btn btn-ghost" onclick="showPageHome()">← Retour</button>
+    </div>
+
+    <div id="spin-game" style="padding:20px 20px 40px;">
+      <div style="text-align:center;margin-bottom:16px;">
+        <span class="badge" id="spin-badge" style="background:rgba(212,160,23,0.15);color:#d4a017;border:1px solid rgba(212,160,23,0.3);">🎰 ROULETTE DES CADEAUX</span>
+      </div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:900;text-align:center;margin-bottom:4px;">Tournez la roulette !</h2>
+      <p style="text-align:center;color:#8a8a9a;font-size:13px;margin-bottom:20px;">Merci pour votre avis. Quel cadeau allez-vous gagner ?</p>
+
+      <!-- Roulette -->
+      <div style="position:relative;display:flex;justify-content:center;margin-bottom:20px;">
+        <!-- Pointer -->
+        <div id="wheel-pointer" style="position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:20;width:0;height:0;border-left:12px solid transparent;border-right:12px solid transparent;"></div>
+        <canvas id="wheel-canvas" width="320" height="320" style="max-width:100%;border-radius:50%;"></canvas>
+      </div>
+
+      <div style="display:flex;justify-content:center;margin-bottom:24px;">
+        <button class="btn btn-primary" id="btn-spin" onclick="doSpin()" style="max-width:240px;">
+          🎰 Tourner !
+        </button>
+      </div>
+
+      <!-- Win result -->
+      <div id="win-result" style="display:none;" class="card" style="text-align:center;margin-bottom:16px;">
+        <div id="win-emoji" style="font-size:48px;margin-bottom:12px;"></div>
+        <div id="win-label" style="font-size:20px;font-weight:900;margin-bottom:8px;"></div>
+        <div id="win-badge" style="display:inline-block;padding:8px 20px;border-radius:20px;font-size:13px;font-weight:700;color:#fff;margin-bottom:12px;"></div>
+        <p style="font-size:13px;color:#8a8a9a;">Montrez cet ecran au comptoir pour obtenir votre cadeau !</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ─── DECODE ─────────────────────────────────────────────────────────
+function decodePayload(enc) {
+  try {
+    return JSON.parse(decodeURIComponent(escape(atob(enc))))
+  } catch { return null }
+}
+
+function getQueryParam(name) {
+  return new URLSearchParams(location.search).get(name)
+}
+
+// ─── PLAYED TODAY CHECK ─────────────────────────────────────────────
+function getTodayKey() {
+  const d = new Date()
+  return d.getFullYear() + '-' + (d.getMonth()+1) + '-' + d.getDate()
+}
+
+function hasPlayedToday(slug) {
+  try {
+    const raw = localStorage.getItem('spinavis_played_' + slug)
+    if (!raw) return { played: false, prize: null }
+    const data = JSON.parse(raw)
+    if (data.date !== getTodayKey()) return { played: false, prize: null }
+    return { played: true, prize: data.prize || null }
+  } catch { return { played: false, prize: null } }
+}
+
+function savePlayedToday(slug, prize) {
+  try {
+    localStorage.setItem('spinavis_played_' + slug, JSON.stringify({ date: getTodayKey(), prize }))
+  } catch {}
+}
+
+// ─── STATE ─────────────────────────────────────────────────────────
+let biz = null
+let isSpinning = false
+
+// ─── INIT ───────────────────────────────────────────────────────────
+function init() {
+  const d = getQueryParam('d')
+  const slug = getQueryParam('slug')
+
+  if (d) {
+    const payload = decodePayload(d)
+    if (payload) {
+      biz = {
+        id: slug || payload.slug,
+        slug: slug || payload.slug,
+        name: payload.name,
+        category: payload.category,
+        slogan: payload.slogan,
+        primaryColor: payload.primaryColor || '#d4a017',
+        logoUrl: payload.logoUrl || '',
+        promoText: payload.promoText || '',
+        fontSize: payload.fontSize || 'md',
+        googleReviewLink: payload.googleReviewLink || '',
+        prizes: (payload.prizes || []).map((p, i) => ({ id: String(i), ...p })),
+        socialLinks: payload.socialLinks || {},
+      }
+      // Also check localStorage
+      if (!biz.slug) {
+        try {
+          const stored = JSON.parse(localStorage.getItem('spinavis_businesses') || '[]')
+          const found = stored.find(b => b.name === biz.name)
+          if (found) biz.slug = found.slug
+        } catch {}
+      }
+    }
+  }
+
+  if (!biz && slug) {
+    try {
+      const stored = JSON.parse(localStorage.getItem('spinavis_businesses') || '[]')
+      biz = stored.find(b => b.slug === slug) || null
+    } catch {}
+  }
+
+  if (!biz) {
+    document.getElementById('loading').style.display = 'none'
+    document.getElementById('not-found').style.display = ''
+    return
+  }
+
+  renderHome()
+  document.getElementById('loading').style.display = 'none'
+  document.getElementById('app').style.display = ''
+  showPageHome()
+}
+
+// ─── RENDER HOME ────────────────────────────────────────────────────
+function renderHome() {
+  const p = biz.primaryColor || '#d4a017'
+
+  // Header BG
+  document.getElementById('header-bg').style.background = `linear-gradient(160deg, ${p}cc, ${p}33)`
+
+  // Logo
+  const logoWrap = document.getElementById('logo-wrap')
+  if (biz.logoUrl) {
+    logoWrap.innerHTML = `<img src="${biz.logoUrl}" style="width:60px;height:60px;border-radius:16px;object-fit:cover;border:2px solid rgba(255,255,255,0.3);">`
+  } else {
+    logoWrap.innerHTML = `<div style="width:60px;height:60px;border-radius:16px;background:rgba(255,255,255,0.2);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,0.3);">${(biz.name[0]||'S').toUpperCase()}</div>`
+  }
+
+  document.getElementById('header-stars').textContent = '★★★★★'
+  document.getElementById('header-stars').style.color = p
+  document.getElementById('biz-name').textContent = biz.name
+  document.getElementById('biz-slogan').textContent = biz.slogan || biz.category || ''
+
+  // Promo
+  if (biz.promoText) {
+    document.getElementById('promo-text').textContent = biz.promoText
+    document.getElementById('promo-box').style.display = ''
+  }
+
+  // CTA button color
+  document.getElementById('btn-review').style.background = p
+
+  // Prizes preview
+  const pp = document.getElementById('prizes-preview')
+  pp.innerHTML = (biz.prizes || []).slice(0, 6).map(p2 =>
+    `<div class="prize-pill" style="background:${p2.color}18;border:1px solid ${p2.color}44;">
+      <span style="font-size:15px;">${p2.emoji||'🎁'}</span>
+      <span style="font-size:12px;color:#e0e0e0;">${p2.label}</span>
+    </div>`
+  ).join('')
+
+  // Social links
+  const sl = biz.socialLinks || {}
+  const links = []
+  if (sl.instagram) links.push({ url: sl.instagram, label: 'Instagram', icon: '📸' })
+  if (sl.facebook)  links.push({ url: sl.facebook,  label: 'Facebook',  icon: '👥' })
+  if (sl.website)   links.push({ url: sl.website,   label: 'Site web',  icon: '🌐' })
+  const soc = document.getElementById('social-section')
+  if (links.length) {
+    soc.style.display = 'flex'
+    soc.innerHTML = links.map(l =>
+      `<a href="${l.url}" target="_blank" class="social-link">${l.icon} ${l.label}</a>`
+    ).join('')
+  }
+}
+
+function goReview() {
+  if (biz.googleReviewLink) {
+    window.open(biz.googleReviewLink, '_blank')
+  }
+  // Show spin page after 1 second
+  setTimeout(showPageSpin, 1000)
+}
+
+// ─── PAGES ──────────────────────────────────────────────────────────
+function showPageHome() {
+  document.getElementById('page-home').style.display = ''
+  document.getElementById('page-spin').style.display = 'none'
+}
+
+function showPageSpin() {
+  document.getElementById('page-home').style.display = 'none'
+  document.getElementById('page-spin').style.display = ''
+  document.getElementById('spin-biz-name').textContent = biz.name
+
+  const { played, prize } = hasPlayedToday(biz.slug || biz.name)
+
+  if (played) {
+    document.getElementById('already-played').style.display = ''
+    document.getElementById('spin-game').style.display = 'none'
+    if (prize) {
+      const el = document.getElementById('played-prize')
+      el.style.display = ''
+      el.innerHTML = `<div style="text-align:center;padding:12px;">
+        <div style="font-size:36px;margin-bottom:8px;">${prize.emoji||'🎁'}</div>
+        <div style="font-size:16px;font-weight:700;">${prize.label}</div>
+        <div style="font-size:11px;color:#8a8a9a;margin-top:4px;">Votre lot du jour</div>
+      </div>`
+    }
+  } else {
+    document.getElementById('already-played').style.display = 'none'
+    document.getElementById('spin-game').style.display = ''
+    document.getElementById('win-result').style.display = 'none'
+    document.getElementById('btn-spin').disabled = false
+    drawWheel(0)
+  }
+
+  const p = biz.primaryColor || '#d4a017'
+  document.getElementById('wheel-pointer').style.borderTopColor = p
+  document.getElementById('btn-spin').style.background = p
+}
+
+// ─── WHEEL ──────────────────────────────────────────────────────────
+function drawWheel(rotation) {
+  const canvas = document.getElementById('wheel-canvas')
+  const ctx = canvas.getContext('2d')
+  const W = canvas.width, H = canvas.height
+  const cx = W/2, cy = H/2, r = W/2 - 8
+  const prizes = biz.prizes || []
+  const n = prizes.length
+  const arc = (2 * Math.PI) / n
+  ctx.clearRect(0, 0, W, H)
+
+  prizes.forEach((p, i) => {
+    const a0 = rotation + i * arc - Math.PI/2
+    const a1 = a0 + arc
+    ctx.beginPath()
+    ctx.moveTo(cx, cy)
+    ctx.arc(cx, cy, r, a0, a1)
+    ctx.closePath()
+    ctx.fillStyle = p.color
+    ctx.fill()
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)'
+    ctx.lineWidth = 1
+    ctx.stroke()
+
+    // Label
+    ctx.save()
+    ctx.translate(cx, cy)
+    ctx.rotate(a0 + arc/2)
+    ctx.textAlign = 'right'
+    ctx.fillStyle = '#fff'
+    ctx.font = 'bold 10px system-ui'
+    ctx.shadowColor = 'rgba(0,0,0,0.5)'
+    ctx.shadowBlur = 3
+    const lbl = p.label.length > 10 ? p.label.slice(0,10)+'...' : p.label
+    ctx.fillText(lbl, r - 16, 4)
+    ctx.restore()
+  })
+
+  // Outer ring
+  ctx.beginPath()
+  ctx.arc(cx, cy, r + 3, 0, 2*Math.PI)
+  ctx.strokeStyle = biz.primaryColor || '#d4a017'
+  ctx.lineWidth = 5
+  ctx.stroke()
+
+  // Hub
+  const grad = ctx.createRadialGradient(cx-6, cy-6, 0, cx, cy, r*0.12)
+  grad.addColorStop(0, '#f5d060')
+  grad.addColorStop(1, '#a07810')
+  ctx.beginPath()
+  ctx.arc(cx, cy, r*0.11, 0, 2*Math.PI)
+  ctx.fillStyle = grad
+  ctx.fill()
+  ctx.strokeStyle = '#000'
+  ctx.lineWidth = 2
+  ctx.stroke()
+  ctx.fillStyle = '#000'
+  ctx.font = 'bold 8px system-ui'
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  ctx.fillText('SPIN', cx, cy)
+}
+
+function doSpin() {
+  if (isSpinning) return
+  isSpinning = true
+  document.getElementById('btn-spin').disabled = true
+
+  const prizes = biz.prizes || []
+  const n = prizes.length
+  const winIdx = Math.floor(Math.random() * n)
+  const arc = (2 * Math.PI) / n
+
+  // Target rotation: land on winIdx
+  const extraSpins = 6 + Math.random() * 3
+  const targetAngle = extraSpins * 2 * Math.PI - (winIdx * arc + arc/2)
+
+  let start = null
+  let currentRot = 0
+  const duration = 4500
+
+  function ease(t) {
+    return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2
+  }
+
+  function animate(ts) {
+    if (!start) start = ts
+    const elapsed = ts - start
+    const t = Math.min(elapsed / duration, 1)
+    currentRot = ease(t) * targetAngle
+    drawWheel(currentRot)
+
+    if (t < 1) {
+      requestAnimationFrame(animate)
+    } else {
+      isSpinning = false
+      const won = prizes[winIdx]
+      savePlayedToday(biz.slug || biz.name, won)
+      showWin(won)
+    }
+  }
+
+  requestAnimationFrame(animate)
+}
+
+function showWin(prize) {
+  const el = document.getElementById('win-result')
+  el.style.display = ''
+  document.getElementById('win-emoji').textContent = prize.emoji || '🎁'
+  document.getElementById('win-label').textContent = prize.label
+  const badge = document.getElementById('win-badge')
+  badge.textContent = 'Felicitations !'
+  badge.style.background = prize.color
+  el.style.border = `2px solid ${prize.color}60`
+}
+
+// ─── START ──────────────────────────────────────────────────────────
+init()
+</script>
+</body>
+</html>
